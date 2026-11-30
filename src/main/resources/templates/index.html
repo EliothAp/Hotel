@@ -1,13 +1,13 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
 
     <head>
         <meta charset="UTF-8"/>
-        <meta name="viewport"
-              content="width=device-width, initial-scale=1.0"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-        <title th:text="#{inicio.titulo}">Inicio - Sistema Hotel</title>
+        <title th:text="#{inicio.titulo}">Hospeda</title>
 
         <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
               rel="stylesheet"/>
@@ -16,203 +16,225 @@
               rel="stylesheet"/>
 
         <style>
+            * {
+                box-sizing: border-box;
+            }
 
             body {
                 margin: 0;
-                background-color: #f8f8f3;
                 font-family: Arial, sans-serif;
+                background-color: #f8f8f3;
             }
 
-            /* Encabezado */
+            /* ENCABEZADO */
 
             .encabezado-hotel {
+                height: 80px;
                 background-color: white;
-                padding: 15px 35px;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                padding: 10px 35px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
             }
 
             .nombre-hotel {
                 color: #174b22;
-                font-size: 32px;
+                font-size: 36px;
                 font-weight: 500;
                 margin: 0;
             }
 
-            /* Fondo principal */
+            .idiomas {
+                display: flex;
+                border: 1px solid #dddddd;
+                border-radius: 9px;
+                overflow: hidden;
+            }
+
+            .idiomas a {
+                padding: 9px 13px;
+                color: #174b22;
+                text-decoration: none;
+                font-size: 13px;
+            }
+
+            .idiomas a:first-child {
+                background-color: #07501c;
+                color: white;
+            }
+
+            /* FONDO PRINCIPAL */
 
             .fondo-inicio {
-                min-height: calc(100vh - 75px);
-                background: linear-gradient(
-                    135deg,
-                    #e1e9df,
-                    #f8f8f3
-                    );
+                min-height: calc(100vh - 80px);
+
+                background-image:
+                    linear-gradient(
+                    rgba(0, 0, 0, 0.48),
+                    rgba(0, 0, 0, 0.48)
+                    ),
+                    url('/img/hotel-fondo.jpg');
+
+                background-size: cover;
+                background-position: 60% auto;
+                background-repeat: no-repeat;
 
                 display: flex;
                 align-items: center;
-                justify-content: center;
+                justify-content: flex-start;
 
-                padding: 45px 20px;
+                padding: 50px;
             }
 
-            /* Tarjeta principal */
+            /* CONTENIDO */
 
-            .tarjeta-inicio {
-                background-color: white;
-                width: 100%;
+            .contenido-inicio {
                 max-width: 650px;
-
-                padding: 45px 40px;
-                border-radius: 15px;
-
-                box-shadow: 0 12px 35px rgba(0,0,0,0.12);
-
-                text-align: center;
+                color: white;
             }
 
-            .icono-hotel {
-                font-size: 65px;
-                color: #174b22;
-                margin-bottom: 20px;
-            }
-
-            .titulo-inicio {
-                color: #222222;
-                font-size: 32px;
-                font-weight: 600;
+            .subtitulo-inicio {
+                font-size: 21px;
                 margin-bottom: 15px;
             }
 
-            .descripcion-inicio {
-                color: #777777;
-                font-size: 15px;
-                margin-bottom: 30px;
+            .titulo-inicio {
+                font-family: Georgia, serif;
+                font-size: 48px;
+                font-weight: normal;
+                line-height: 1.2;
+                margin-bottom: 20px;
             }
 
-            /* Botones */
+            .descripcion-inicio {
+                font-size: 15px;
+                margin-bottom: 30px;
+                color: #eeeeee;
+            }
+
+            /* BOTONES */
+
+            .botones-inicio {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
 
             .boton-principal {
-                background-color: #123b16;
-                color: white;
-
+                background-color: #dba64b;
+                color: #222222;
                 border: none;
-                border-radius: 20px;
-
-                padding: 12px 30px;
+                border-radius: 12px;
+                padding: 13px 25px;
                 text-decoration: none;
-
                 display: inline-block;
-                min-width: 190px;
-
                 transition: 0.3s;
             }
 
             .boton-principal:hover {
-                background-color: #24652b;
-                color: white;
+                background-color: #c28c32;
+                color: #222222;
             }
 
             .boton-secundario {
                 background-color: transparent;
-                color: #174b22;
-
-                border: 2px solid #174b22;
-                border-radius: 20px;
-
-                padding: 10px 30px;
+                color: white;
+                border: 1px solid white;
+                border-radius: 12px;
+                padding: 12px 25px;
                 text-decoration: none;
-
                 display: inline-block;
-                min-width: 190px;
-
                 transition: 0.3s;
             }
 
             .boton-secundario:hover {
-                background-color: #174b22;
-                color: white;
+                background-color: white;
+                color: #174b22;
             }
 
-            /* Adaptación para celulares */
+            /* CELULARES */
 
-            @media (max-width: 576px) {
+            @media (max-width: 768px) {
 
                 .encabezado-hotel {
-                    padding: 15px;
+                    padding: 10px 20px;
                 }
 
                 .nombre-hotel {
-                    font-size: 25px;
+                    font-size: 28px;
                 }
 
-                .tarjeta-inicio {
-                    padding: 30px 20px;
+                .fondo-inicio {
+                    padding: 30px 22px;
+                    min-height: calc(100vh - 70px);
+                }
+
+                .contenido-inicio {
+                    text-align: center;
                 }
 
                 .titulo-inicio {
-                    font-size: 26px;
+                    font-size: 36px;
                 }
 
+                .botones-inicio {
+                    justify-content: center;
+                }
             }
-
         </style>
-
     </head>
 
     <body>
 
-        <!-- Encabezado -->
+        <!-- ENCABEZADO -->
 
         <header class="encabezado-hotel">
-            <div class="container-fluid">
 
-                <div class="d-flex justify-content-between align-items-center">
+            <h3 class="nombre-hotel">
+                <span th:text="#{aplicacion.titulo}">Hospeda</span>
+            </h3>
 
-                    <h3 class="nombre-hotel">
-                        <i class="fas fa-hotel"></i>
-                        <span th:text="#{aplicacion.titulo}">Sistema Hotel</span>
-                    </h3>
+            <div class="idiomas">
 
-                    <div>
-                        <a th:href="@{/(lang=es)}"
-                           class="btn btn-outline-success btn-sm">ES</a>
+                <a th:href="@{/(lang=es)}">ES</a>
 
-                        <a th:href="@{/(lang=en)}"
-                           class="btn btn-outline-success btn-sm">EN</a>
-                    </div>
-
-                </div>
+                <a th:href="@{/(lang=en)}">EN</a>
 
             </div>
+
         </header>
 
-        <!-- Contenido principal -->
+        <!-- CONTENIDO PRINCIPAL -->
 
         <main class="fondo-inicio">
 
-            <div class="tarjeta-inicio">
+            <section class="contenido-inicio">
 
-                <div class="icono-hotel">
-                    <i class="fas fa-hotel"></i>
-                </div>
-
-                <h1 class="titulo-inicio" th:text="#{inicio.bienvenida}">
-                    Bienvenido a Sistema Hotel
-                </h1>
-                <p class="descripcion-inicio" th:text="#{inicio.descripcion}">
-                    Descubrí nuestros hoteles y disfrutá
-                    de una experiencia cómoda y segura.
-                    Registrate o iniciá sesión para comenzar.
+                <p class="subtitulo-inicio"
+                   th:text="#{inicio.bienvenida}">
+                    Bienvenido al sistema de hotel
                 </p>
 
-                <div class="d-flex flex-wrap
-                     justify-content-center gap-3">
+                <h1 class="titulo-inicio"
+                    th:text="#{inicio.tituloPrincipal}">
+                    Tu próxima estadía empieza aquí
+                </h1>
+
+                <p class="descripcion-inicio"
+                   th:text="#{inicio.descripcion}">
+                    Reserva habitaciones en los mejores hoteles de Costa Rica
+                </p>
+
+                <div class="botones-inicio">
 
                     <a th:href="@{/usuario/registro}"
                        class="boton-principal">
 
                         <i class="fas fa-user-plus"></i>
-                        <span th:text="#{inicio.registrarse}">Registrarse</span>
+
+                        <span th:text="#{inicio.registrarse}">
+                            Registrarse
+                        </span>
 
                     </a>
 
@@ -220,13 +242,16 @@
                        class="boton-secundario">
 
                         <i class="fas fa-sign-in-alt"></i>
-                        <span th:text="#{inicio.iniciarSesion}">Iniciar sesión</span>
+
+                        <span th:text="#{inicio.iniciarSesion}">
+                            Iniciar sesión
+                        </span>
 
                     </a>
 
                 </div>
 
-            </div>
+            </section>
 
         </main>
 

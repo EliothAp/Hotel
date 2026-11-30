@@ -340,7 +340,7 @@
 
                 <nav>
 
-                    <a th:href="@{/usuario/listado}"
+                    <a th:href="@{/usuario/administradores}"
                        class="enlace-menu">
 
                         <i class="fas fa-users"></i>
@@ -560,7 +560,8 @@
 
                             <label for="idEmpresa"
                                    class="form-label"
-                                   th:text="#{usuario.hotelAsignado}">
+                                   th:text="#{usuario.hotelAsignado}"
+                                   required>
 
                                 Hotel asignado
 
@@ -568,8 +569,7 @@
 
                             <select class="form-select"
                                     id="idEmpresa"
-                                    name="idEmpresa"
-                                    required>
+                                    name="idEmpresa">
 
                                 <option value=""
                                         th:text="#{usuario.seleccionarHotel}">
@@ -617,7 +617,7 @@
 
                         <div class="d-flex justify-content-end gap-2 flex-wrap">
 
-                            <a th:href="@{/usuario/listado}"
+                            <a th:href="@{/usuario/administradores}"
                                class="boton-secundario">
 
                                 <i class="fas fa-times"></i>

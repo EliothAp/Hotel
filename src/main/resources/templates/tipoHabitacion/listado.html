@@ -8,7 +8,12 @@
 
         <section th:replace="~{tipoHabitacion/fragmentos :: formulario}"></section>
         <section th:replace="~{tipoHabitacion/fragmentos :: listado}"></section>
-
+                <div class="container-fluid px-4 mt-3" sec:authorize="hasRole('ROLE_ADMIN')">
+            <a th:href="@{/admin/dashboard}" class="btn btn-hotel">
+                <i class="fa-solid fa-arrow-left"></i>
+                Volver al dashboard
+            </a>
+        </div>
         <section th:replace="~{general/fragmentos :: confirmarEliminar(@{/tipoHabitacion/eliminar},'idTipoHabitacion')}"></section>     
         <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
         <footer th:replace="~{general/fragmentos :: footer}"></footer>

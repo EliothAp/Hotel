@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title th:text="#{usuario.tituloAdministracion}">Administradores</title>
+
+        <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
+              rel="stylesheet"/>
+        <link th:href="@{/webjars/font-awesome/css/all.css}"
+              rel="stylesheet"/>
+    </head>
+
+    <body class="bg-light">
+
+        <header class="bg-success text-white p-3">
+            <div class="container d-flex justify-content-between align-items-center">
+                <h4 class="mb-0" th:text="#{usuario.tituloAdministracion}">
+                    Administración de usuarios
+                </h4>
+
+                <div>
+                    <a th:href="@{?lang=es}" class="btn btn-outline-light btn-sm">ES</a>
+                    <a th:href="@{?lang=en}" class="btn btn-outline-light btn-sm">EN</a>
+                    <a th:href="@{/superadmin/dashboard}"
+                       class="btn btn-light btn-sm">
+                        Inicio
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="container py-4">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 th:text="#{usuario.listadoUsuarios}">Administradores</h2>
+                    <p class="text-muted">
+                        Total:
+                        <strong th:text="${totalAdministradores}">0</strong>
+                    </p>
+                </div>
+
+                <a th:href="@{/usuario/nuevo}" class="btn btn-success">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span th:text="#{usuario.nuevoAdministrador}">
+                        Nuevo administrador
+                    </span>
+                </a>
+            </div>
+
+            <div th:if="${mensaje}" class="alert alert-success"
+                 th:text="${mensaje}"></div>
+
+            <div th:if="${error}" class="alert alert-danger"
+                 th:text="${error}"></div>
+
+            <div class="card shadow-sm">
+                <div class="card-body table-responsive">
+
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th th:text="#{usuario.nombre}">Nombre</th>
+                                <th th:text="#{usuario.correo}">Correo</th>
+                                <th th:text="#{usuario.telefono}">Teléfono</th>
+                                <th th:text="#{usuario.empresa}">Hotel</th>
+                                <th th:text="#{usuario.estado}">Estado</th>
+                                <th th:text="#{usuario.acciones}">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="admin : ${administradores}">
+                                <td th:text="${admin.idUsuario}">1</td>
+                                <td th:text="${admin.nombre}">Nombre</td>
+                                <td th:text="${admin.correo}">correo@hotel.com</td>
+                                <td th:text="${admin.telefono}">88888888</td>
+                                <td th:text="${admin.empresa.nombre}">Hotel</td>
+
+                                <td>
+                                    <span th:if="${admin.activo}"
+                                          class="badge bg-success"
+                                          th:text="#{usuario.activo}">
+                                        Activo
+                                    </span>
+
+                                    <span th:unless="${admin.activo}"
+                                          class="badge bg-secondary"
+                                          th:text="#{usuario.inactivo}">
+                                        Inactivo
+                                    </span>
+                                </td>
+
+                                <td class="text-nowrap">
+                                    <a th:href="@{/usuario/modificar(idUsuario=${admin.idUsuario})}"
+                                       class="btn btn-warning btn-sm">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+
+                                    <form th:action="@{/usuario/eliminar}"
+                                          method="post"
+                                          class="d-inline">
+
+                                        <input type="hidden"
+                                               name="idUsuario"
+                                               th:value="${admin.idUsuario}"/>
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm"
+                                                onclick="return confirm('¿Desea eliminar este administrador?')">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(administradores)}">
+                                <td colspan="7" class="text-center text-muted">
+                                    No hay administradores registrados.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+        </main>
+
+        <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    </body>
+</html>

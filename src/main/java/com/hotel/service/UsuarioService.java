@@ -95,10 +95,10 @@ public class UsuarioService {
 
         String nombreRol = usuario.getRol().getNombre();
 
-        if (!"SUPERADMIN".equals(nombreRol)
+        if ("CLIENTE".equals(nombreRol)
                 && usuario.getEmpresa() == null) {
             throw new IllegalArgumentException(
-                    "El usuario debe pertenecer a un hotel.");
+                    "El cliente debe pertenecer a un hotel.");
         }
 
         // Codificar la contraseña al registrar un usuario nuevo
@@ -135,5 +135,3 @@ public class UsuarioService {
         }
     }
 }
-
-

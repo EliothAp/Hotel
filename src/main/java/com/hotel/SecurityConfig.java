@@ -40,7 +40,8 @@ public class SecurityConfig {
                         "/usuario/guardar",
                         "/usuario/modificar",
                         "/usuario/actualizar",
-                        "/usuario/eliminar"
+                        "/usuario/eliminar",
+                        "/usuario/administradores"
                 ).hasRole("SUPERADMIN")
                 // ADMIN
                 .requestMatchers(

@@ -74,6 +74,21 @@ public class UsuarioController {
         return "usuario/modifica";
     }
 
+    // US-02: Listado de administradores
+    @GetMapping("/administradores")
+    public String administradores(Model model) {
+
+        verificarAdministracion();
+
+        List<Usuario> administradores
+                = usuarioService.getUsuariosPorRol("ADMIN");
+
+        model.addAttribute("administradores", administradores);
+        model.addAttribute("totalAdministradores", administradores.size());
+
+        return "usuario/administradores";
+    }
+
     // US-11: Listado de clientes de un hotel
     @GetMapping("/clientes")
     public String clientes(
@@ -144,7 +159,7 @@ public class UsuarioController {
                     "mensaje",
                     "Administrador registrado correctamente.");
 
-            return "redirect:/usuario/listado";
+            return "redirect:/usuario/administradores";
 
         } catch (IllegalArgumentException
                 | DataIntegrityViolationException e) {
@@ -222,7 +237,7 @@ public class UsuarioController {
                     "error",
                     "El usuario no existe.");
 
-            return "redirect:/usuario/listado";
+            return "redirect:/usuario/administradores";
         }
 
         if (!"ADMIN".equals(usuario.get().getRol().getNombre())) {
@@ -244,7 +259,7 @@ public class UsuarioController {
             @RequestParam String nombre,
             @RequestParam String correo,
             @RequestParam String telefono,
-            @RequestParam Integer idEmpresa,
+            @RequestParam(required = false) Integer idEmpresa,
             RedirectAttributes redirectAttributes) {
 
         verificarAdministracion();
@@ -264,7 +279,10 @@ public class UsuarioController {
             validarActualizacion(
                     idUsuario, nombre, correo, telefono);
 
-            Empresa empresa = obtenerEmpresaActiva(idEmpresa);
+            Empresa empresa = null;
+            if (idEmpresa != null) {
+                empresa = obtenerEmpresaActiva(idEmpresa);
+            }
 
             usuario.setNombre(nombre.trim());
             usuario.setCorreo(correo.trim().toLowerCase());
@@ -278,7 +296,7 @@ public class UsuarioController {
                     "mensaje",
                     "Administrador actualizado correctamente.");
 
-            return "redirect:/usuario/listado";
+            return "redirect:/usuario/administradores";
 
         } catch (IllegalArgumentException
                 | DataIntegrityViolationException e) {
@@ -287,7 +305,7 @@ public class UsuarioController {
                     "error",
                     "No se pudo actualizar el administrador.");
 
-            return "redirect:/usuario/listado";
+            return "redirect:/usuario/administradores";
         }
     }
 
@@ -324,7 +342,7 @@ public class UsuarioController {
                     "error", e.getMessage());
         }
 
-        return "redirect:/usuario/listado";
+        return "redirect:/usuario/administradores";
     }
 
     // Obtener un rol desde la base de datos
