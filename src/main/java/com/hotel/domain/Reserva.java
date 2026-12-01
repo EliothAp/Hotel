@@ -27,6 +27,11 @@ public class Reserva implements Serializable {
     private Empresa empresa;
 
     @ManyToOne
+    @JoinColumn(name = "id_cliente", nullable = false)
+    @NotNull(message = "El cliente no puede estar vacío.")
+    private Usuario cliente;
+
+    @ManyToOne
     @JoinColumn(name = "id_habitacion", nullable = false)
     @NotNull(message = "La habitación no puede estar vacía.")
     private Habitacion habitacion;
@@ -39,7 +44,7 @@ public class Reserva implements Serializable {
     @NotNull(message = "La fecha de salida no puede estar vacía.")
     private LocalDate fechaSalida;
 
-    //Estados: PENDIENTE, CONFIRMADA o CANCELADA
+    // Estados: PENDIENTE, CONFIRMADA o CANCELADA
     @Column(nullable = false, length = 20)
     private String estado;
 
