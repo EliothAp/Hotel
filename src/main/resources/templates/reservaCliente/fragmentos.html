@@ -1,0 +1,68 @@
+<!-- Fragmento 1: mensajes de éxito o error -->
+<section th:fragment="mensajes" class="container mt-3">
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-square-check"></i> <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{accion.cerrar}"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{accion.cerrar}"></button>
+    </div>
+</section>
+
+<!-- Fragmento 2: listado de reservas del cliente -->
+<section th:fragment="listado" class="container py-4">
+    <div class="row">
+        <div class="col-md-9">
+            <div class="card shadow-sm">
+                <div class="card-header encabezado-seccion text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Mis reservas</h4>
+                    <a th:href="@{/cliente/inicio}" class="btn btn-light btn-sm">
+                        <i class="fa-solid fa-bed"></i> Ver habitaciones
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" th:if="${reservas != null and !reservas.empty}">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>[[#{habitacion.numero}]]</th>
+                                    <th>Fecha de entrada</th>
+                                    <th>Fecha de salida</th>
+                                    <th>[[#{habitacion.estado}]]</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="r : ${reservas}">
+                                    <td>[[${r.idReserva}]]</td>
+                                    <td>[[${r.habitacion.numero}]]</td>
+                                    <td>[[${r.fechaEntrada}]]</td>
+                                    <td>[[${r.fechaSalida}]]</td>
+                                    <td>
+                                        <span th:if="${r.estado == 'PENDIENTE'}" class="badge bg-warning text-dark">PENDIENTE</span>
+                                        <span th:if="${r.estado == 'CONFIRMADA'}" class="badge bg-success">CONFIRMADA</span>
+                                        <span th:if="${r.estado == 'CANCELADA'}" class="badge bg-secondary">CANCELADA</span>
+                                    </td>
+                                    <td>₡[[${#numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT')}]]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center p-2" th:if="${reservas == null or reservas.empty}">
+                        <span>[[#{lista.vacia}]]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mt-3 mt-md-0">
+            <div class="card text-center text-white tarjeta-resumen encabezado-seccion">
+                <div class="card-body">
+                    <h3>Total reservas</h3>
+                    <h4 class="fs-2"><i class="fa-solid fa-calendar-check"></i> [[${totalReservas}]]</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
