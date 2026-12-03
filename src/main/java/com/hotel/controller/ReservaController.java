@@ -5,8 +5,10 @@ import com.hotel.domain.Usuario;
 import com.hotel.service.ReservaService;
 import com.hotel.service.UsuarioService;
 import java.security.Principal;
-import java.time.LocalDate;
-import org.springframework.format.annotation.DateTimeFormat;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,71 +20,141 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-@RequestMapping("/cliente/reserva")
+@RequiredArgsConstructor
+@RequestMapping("/admin/reservas")
 public class ReservaController {
 
     private final ReservaService reservaService;
     private final UsuarioService usuarioService;
+    private final MessageSource messageSource;
 
-    public ReservaController(ReservaService reservaService, UsuarioService usuarioService) {
-        this.reservaService = reservaService;
-        this.usuarioService = usuarioService;
-    }
+    private Usuario obtenerAdmin(Principal principal) {
 
-    @GetMapping("/listado")
-    public String listado(Principal principal, Model model) {
-        Usuario cliente = obtenerCliente(principal);
-        var reservas = reservaService.getReservasCliente(cliente.getIdUsuario());
-        model.addAttribute("usuario", cliente);
-        model.addAttribute("empresa", cliente.getEmpresa());
-        model.addAttribute("reservas", reservas);
-        model.addAttribute("totalReservas", reservas.size());
-        return "/reserva/listado";
-    }
+        Usuario usuario
+                = usuarioService.getUsuarioPorCorreo(principal.getName());
 
-    @PostMapping("/crear")
-    public String crearReserva(
-            @RequestParam() Integer idHabitacion,
-            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEntrada,
-            @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaSalida,
-            Principal principal,
-            RedirectAttributes redirectAttributes) {
+        if (usuario == null
+                || usuario.getRol() == null
+                || !"ADMIN".equals(usuario.getRol().getNombre())
+                || usuario.getEmpresa() == null) {
 
-        Usuario cliente = obtenerCliente(principal);
-
-        try {
-            Reserva reserva = reservaService.crearReservaPendiente(
-                    cliente, idHabitacion, fechaEntrada, fechaSalida);
-            redirectAttributes.addFlashAttribute(
-                    "mensaje",
-                    "Reserva #" + reserva.getIdReserva()
-                    + " creada en estado PENDIENTE por un total de ₡"
-                    + reserva.getTotal() + ".");
-            return "redirect:/cliente/reserva/listado";
-        } catch (IllegalArgumentException | IllegalStateException ex) {
-            redirectAttributes.addFlashAttribute("error", ex.getMessage());
-            return "redirect:/cliente/inicio";
-        }
-    }
-
-    private Usuario obtenerCliente(Principal principal) {
-        if (principal == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debe iniciar sesión.");
-        }
-
-        Usuario usuario = usuarioService.getUsuarioPorCorreo(principal.getName());
-        if (usuario == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró el usuario.");
-        }
-
-        if (usuario.getRol() == null || !"CLIENTE".equals(usuario.getRol().getNombre())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Esta acción es solamente para clientes.");
-        }
-
-        if (usuario.getEmpresa() == null || !usuario.getEmpresa().isActivo()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "El hotel asociado al usuario no está disponible.");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "El usuario no tiene un hotel asignado.");
         }
 
         return usuario;
     }
+
+    @GetMapping("/listado")
+    public String listado(Principal principal, Model model) {
+
+        Usuario usuario = obtenerAdmin(principal);
+        var empresa = usuario.getEmpresa();
+
+        List<Reserva> reservas
+                = reservaService.getReservas(empresa.getIdEmpresa());
+
+        long pendientes = reservas.stream()
+                .filter(r -> ReservaService.PENDIENTE.equals(r.getEstado()))
+                .count();
+        long confirmadas = reservas.stream()
+                .filter(r -> ReservaService.CONFIRMADA.equals(r.getEstado()))
+                .count();
+        long canceladas = reservas.stream()
+                .filter(r -> ReservaService.CANCELADA.equals(r.getEstado()))
+                .count();
+
+        model.addAttribute("empresa", empresa);
+        model.addAttribute("reservas", reservas);
+        model.addAttribute("totalPendientes", pendientes);
+        model.addAttribute("totalConfirmadas", confirmadas);
+        model.addAttribute("totalCanceladas", canceladas);
+
+        return "reserva/listado";
+    }
+
+    @PostMapping("/confirmar")
+    public String confirmar(
+            @RequestParam Integer idReserva,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario usuario = obtenerAdmin(principal);
+        validarReservaDelHotel(idReserva, usuario);
+
+        String titulo = "todoOk";
+        String mensaje = "reserva.confirmada";
+
+        try {
+            reservaService.confirmar(idReserva);
+
+        } catch (IllegalArgumentException e) {
+            titulo = "error";
+            mensaje = "reserva.error.noExiste";
+
+        } catch (IllegalStateException e) {
+            titulo = "error";
+            mensaje = "reserva.error.confirmar";
+        }
+        agregarMensaje(redirectAttributes, titulo, mensaje);
+        return "redirect:/admin/reservas/listado";
+    }
+
+    @PostMapping("/cancelar")
+    public String cancelar(
+            @RequestParam Integer idReserva,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
+        Usuario usuario = obtenerAdmin(principal);
+        validarReservaDelHotel(idReserva, usuario);
+
+        String titulo = "todoOk";
+        String mensaje = "reserva.cancelada";
+
+        try {
+            reservaService.cancelar(idReserva);
+
+        } catch (IllegalArgumentException e) {
+            titulo = "error";
+            mensaje = "reserva.error.noExiste";
+
+        } catch (IllegalStateException e) {
+            titulo = "error";
+            mensaje = "reserva.error.cancelar";
+        }
+
+        agregarMensaje(redirectAttributes, titulo, mensaje);
+        return "redirect:/admin/reservas/listado";
+    }
+
+    private void validarReservaDelHotel(Integer idReserva, Usuario usuario) {
+
+        var reservaOptional = reservaService.getReserva(idReserva);
+
+        if (reservaOptional.isPresent()) {
+
+            Integer idEmpresaReserva
+                    = reservaOptional.get().getEmpresa().getIdEmpresa();
+
+            if (!usuario.getEmpresa().getIdEmpresa().equals(idEmpresaReserva)) {
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "La reserva no pertenece a su hotel.");
+            }
+        }
+    }
+
+    private void agregarMensaje(RedirectAttributes redirectAttributes,
+            String titulo, String clave) {
+
+        redirectAttributes.addFlashAttribute(
+                titulo,
+                messageSource.getMessage(
+                        clave,
+                        null,
+                        LocaleContextHolder.getLocale()));
+    }
 }
+

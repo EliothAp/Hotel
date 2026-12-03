@@ -2,76 +2,102 @@ package com.hotel.service;
 
 import com.hotel.domain.Habitacion;
 import com.hotel.domain.Reserva;
-import com.hotel.domain.Usuario;
 import com.hotel.repository.HabitacionRepository;
 import com.hotel.repository.ReservaRepository;
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ReservaService {
 
+    
+    public static final String PENDIENTE = "PENDIENTE";
+    public static final String CONFIRMADA = "CONFIRMADA";
+    public static final String CANCELADA = "CANCELADA";
+
     private final ReservaRepository reservaRepository;
     private final HabitacionRepository habitacionRepository;
 
+    
     @Transactional(readOnly = true)
-    public List<Reserva> getReservasCliente(Integer idCliente) {
-        return reservaRepository.findByClienteIdUsuario(idCliente);
+    public List<Reserva> getReservas(Integer idEmpresa) {
+        return reservaRepository
+                .findByEmpresaIdEmpresaOrderByFechaEntradaDesc(idEmpresa);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Reserva> getReserva(Integer idReserva) {
+        return reservaRepository.findById(idReserva);
+    }
+
+    // US-08: pasar una reserva de PENDIENTE a CONFIRMADA.
+    // Solo se puede confirmar una reserva que esté pendiente.
     @Transactional
-    public Reserva crearReservaPendiente(
-            Usuario cliente,
-            Integer idHabitacion,
-            LocalDate fechaEntrada,
-            LocalDate fechaSalida) {
+    public void confirmar(Integer idReserva) {
 
-        if (fechaEntrada == null || fechaSalida == null || !fechaSalida.isAfter(fechaEntrada)) {
-            throw new IllegalArgumentException("La fecha de salida debe ser posterior a la fecha de entrada.");
+        Reserva reserva = buscarReserva(idReserva);
+
+        if (!PENDIENTE.equals(reserva.getEstado())) {
+            throw new IllegalStateException(
+                    "Solo se pueden confirmar reservas pendientes.");
         }
 
-        Habitacion habitacion = habitacionRepository.findById(idHabitacion)
-                .orElseThrow(() -> new IllegalArgumentException("La habitación no existe."));
+        reserva.setEstado(CONFIRMADA);
+        reservaRepository.save(reserva);
+    }
 
-        if (cliente.getEmpresa() == null
-                || habitacion.getEmpresa() == null
-                || !cliente.getEmpresa().getIdEmpresa().equals(habitacion.getEmpresa().getIdEmpresa())) {
-            throw new IllegalArgumentException("La habitación no pertenece al hotel del cliente.");
+    
+    @Transactional
+    public void cancelar(Integer idReserva) {
+
+        Reserva reserva = buscarReserva(idReserva);
+
+        if (CANCELADA.equals(reserva.getEstado())) {
+            throw new IllegalStateException(
+                    "La reserva ya estaba cancelada.");
         }
 
-        if (!"DISPONIBLE".equalsIgnoreCase(habitacion.getEstado())) {
-            throw new IllegalStateException("La habitación no está disponible para reservar.");
+        reserva.setEstado(CANCELADA);
+        reservaRepository.save(reserva);
+
+        liberarHabitacion(reserva);
+    }
+   
+    private void liberarHabitacion(Reserva reserva) {
+
+        Habitacion habitacion = reserva.getHabitacion();
+        LocalDate hoy = LocalDate.now();
+
+        
+        boolean estabaEnCurso
+                = !reserva.getFechaEntrada().isAfter(hoy)
+                && reserva.getFechaSalida().isAfter(hoy);
+
+       
+        long otrasEnCurso = reservaRepository.contarConfirmadasEnCurso(
+                habitacion.getIdHabitacion(),
+                reserva.getIdReserva(),
+                hoy);
+
+        if (estabaEnCurso
+                && "OCUPADA".equals(habitacion.getEstado())
+                && otrasEnCurso == 0) {
+
+            habitacion.setEstado("DISPONIBLE");
+            habitacionRepository.save(habitacion);
         }
+    }
 
-        if (reservaRepository.existeTraslape(idHabitacion, fechaEntrada, fechaSalida)) {
-            throw new IllegalStateException("La habitación ya se encuentra ocupada o reservada en esas fechas.");
-        }
-
-        if (habitacion.getTipoHabitacion() == null || habitacion.getTipoHabitacion().getPrecioNoche() == null) {
-            throw new IllegalStateException("No se pudo obtener el precio por noche de la habitación.");
-        }
-
-        long noches = ChronoUnit.DAYS.between(fechaEntrada, fechaSalida);
-        BigDecimal total = habitacion.getTipoHabitacion().getPrecioNoche()
-                .multiply(BigDecimal.valueOf(noches));
-
-        Reserva reserva = new Reserva();
-        reserva.setEmpresa(habitacion.getEmpresa());
-        reserva.setCliente(cliente);
-        reserva.setHabitacion(habitacion);
-        reserva.setFechaEntrada(fechaEntrada);
-        reserva.setFechaSalida(fechaSalida);
-        reserva.setEstado("PENDIENTE");
-        reserva.setTotal(total);
-
-        return reservaRepository.save(reserva);
+    
+    private Reserva buscarReserva(Integer idReserva) {
+        return reservaRepository.findById(idReserva)
+                .orElseThrow(() -> new IllegalArgumentException(
+                "La reserva con ID " + idReserva + " no existe."));
     }
 }
+

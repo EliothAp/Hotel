@@ -56,7 +56,7 @@
                 </div>
 
                 <div class="d-flex gap-2 align-items-center">
-                    <a th:href="@{/cliente/reserva/listado}"
+                    <a th:href="@{/cliente/reservaCliente/listado}"
                        class="btn btn-outline-success">
                         Mis reservas
                     </a>
@@ -179,7 +179,7 @@
                                 </div>
 
                                 <form th:if="${habitacion.estado == 'DISPONIBLE'}"
-                                      th:action="@{/cliente/reserva/crear}"
+                                      th:action="@{/cliente/reservaCliente/crear}"
                                       method="post"
                                       class="mt-auto border-top pt-3">
                                     <input type="hidden"

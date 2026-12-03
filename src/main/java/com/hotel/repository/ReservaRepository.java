@@ -5,24 +5,26 @@ import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
 
-    public List<Reserva> findByClienteIdUsuario(Integer idUsuario);
+    
+    public List<Reserva> findByEmpresaIdEmpresaOrderByFechaEntradaDesc(
+            Integer idEmpresa);
 
+    
     @Query("""
-        SELECT COUNT(r) > 0
+        SELECT COUNT(r)
         FROM Reserva r
-        WHERE r.habitacion.idHabitacion = :idHabitacion
-          AND r.estado <> 'CANCELADA'
-          AND r.fechaEntrada < :fechaSalida
-          AND r.fechaSalida > :fechaEntrada
+        WHERE r.habitacion.idHabitacion = ?1
+          AND r.idReserva <> ?2
+          AND r.estado = 'CONFIRMADA'
+          AND r.fechaEntrada <= ?3
+          AND r.fechaSalida > ?3
         """)
-    public boolean existeTraslape(
-            @Param("idHabitacion") Integer idHabitacion,
-            @Param("fechaEntrada") LocalDate fechaEntrada,
-            @Param("fechaSalida") LocalDate fechaSalida);
+    public long contarConfirmadasEnCurso(Integer idHabitacion,
+            Integer idReservaExcluida, LocalDate fecha);
 }
+
