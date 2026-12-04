@@ -253,6 +253,18 @@
 
                 </div>
 
+                <!-- US-14: mensaje cuando la cuenta o el hotel están desactivados -->
+
+                <div th:if="${param.inactivo}"
+                     class="alert alert-warning"
+                     role="alert">
+
+                    <i class="fas fa-user-lock"></i>
+
+                    <span th:text="#{login.inactivo}">Su cuenta o su hotel están desactivados.</span>
+
+                </div>
+
                 <!-- Mensaje al cerrar sesión -->
 
                 <div th:if="${param.logout}"

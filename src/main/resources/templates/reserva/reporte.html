@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <!-- US-12: reporte de ocupación e ingresos por rango de fechas -->
+    <head th:replace="~{admin/fragmentos :: head}"></head>
+
+    <body>
+        <header th:replace="~{admin/fragmentos :: encabezado}"></header>
+
+        <section th:replace="~{reserva/fragmentos :: mensajes}"></section>
+        <section th:replace="~{reserva/fragmentos :: filtroReporte}"></section>
+        <section th:replace="~{reserva/fragmentos :: resumenReporte}"></section>
+        <section th:replace="~{reserva/fragmentos :: detalleReporte}"></section>
+
+        <footer th:replace="~{admin/fragmentos :: pie}"></footer>
+    </body>
+</html>

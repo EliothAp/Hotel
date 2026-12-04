@@ -5,10 +5,12 @@ import com.hotel.domain.Usuario;
 import com.hotel.service.ReservaService;
 import com.hotel.service.UsuarioService;
 import java.security.Principal;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -74,6 +76,54 @@ public class ReservaController {
         return "reserva/listado";
     }
 
+    @GetMapping("/reporte")
+    public String reporte(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            Principal principal,
+            Model model) {
+
+        Usuario usuario = obtenerAdmin(principal);
+        var empresa = usuario.getEmpresa();
+
+        LocalDate hoy = LocalDate.now();
+        if (desde == null) {
+            desde = hoy.withDayOfMonth(1);
+        }
+        if (hasta == null) {
+            hasta = hoy.withDayOfMonth(hoy.lengthOfMonth());
+        }
+
+        List<Reserva> reservas = List.of();
+
+        try {
+            reservas = reservaService.getReservasPorRango(
+                    empresa.getIdEmpresa(), desde, hasta);
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error",
+                    messageSource.getMessage("reporte.error.rango",
+                            null, LocaleContextHolder.getLocale()));
+        }
+
+        model.addAttribute("empresa", empresa);
+        model.addAttribute("desde", desde);
+        model.addAttribute("hasta", hasta);
+        model.addAttribute("reservas", reservas);
+        model.addAttribute("totalReservas", reservas.size());
+        model.addAttribute("totalPendientes",
+                reservaService.contarPorEstado(reservas, ReservaService.PENDIENTE));
+        model.addAttribute("totalConfirmadas",
+                reservaService.contarPorEstado(reservas, ReservaService.CONFIRMADA));
+        model.addAttribute("totalCanceladas",
+                reservaService.contarPorEstado(reservas, ReservaService.CANCELADA));
+        model.addAttribute("ingresos", reservaService.calcularIngresos(reservas));
+
+        return "reserva/reporte";
+    }
+
     @PostMapping("/confirmar")
     public String confirmar(
             @RequestParam Integer idReserva,
@@ -97,6 +147,7 @@ public class ReservaController {
             titulo = "error";
             mensaje = "reserva.error.confirmar";
         }
+
         agregarMensaje(redirectAttributes, titulo, mensaje);
         return "redirect:/admin/reservas/listado";
     }
@@ -157,4 +208,3 @@ public class ReservaController {
                         LocaleContextHolder.getLocale()));
     }
 }
-

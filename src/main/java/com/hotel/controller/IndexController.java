@@ -70,8 +70,13 @@ public class IndexController {
         return "index";
     }
 
+    // US-14: si el usuario ya inició sesión, no se le muestra
+    // el login otra vez, sino que se manda a su panel
     @GetMapping("/login")
-    public String mostrarLogin() {
+    public String mostrarLogin(Principal principal) {
+        if (principal != null) {
+            return "redirect:/inicio-rol";
+        }
         return "login";
     }
 

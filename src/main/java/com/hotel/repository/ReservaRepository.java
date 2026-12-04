@@ -14,6 +14,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
     public List<Reserva> findByEmpresaIdEmpresaOrderByFechaEntradaDesc(
             Integer idEmpresa);
 
+    public List<Reserva> findByEmpresaIdEmpresaAndFechaEntradaBetweenOrderByFechaEntradaAsc(
+            Integer idEmpresa, LocalDate desde, LocalDate hasta);
+
     
     @Query("""
         SELECT COUNT(r)
@@ -27,4 +30,3 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
     public long contarConfirmadasEnCurso(Integer idHabitacion,
             Integer idReservaExcluida, LocalDate fecha);
 }
-

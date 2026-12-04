@@ -76,7 +76,7 @@
                             <td><strong>[[${r.habitacion.numero}]]</strong></td>
                             <td>[[${#temporals.format(r.fechaEntrada, 'dd/MM/yyyy')}]]</td>
                             <td>[[${#temporals.format(r.fechaSalida, 'dd/MM/yyyy')}]]</td>
-                            <td>[[${#numbers.formatCurrency(r.total)}]]</td>
+                            <td>&#8353;[[${#numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT')}]]</td>
                             <td>
                                 <span th:if="${r.estado == 'PENDIENTE'}" class="badge bg-warning text-dark">[[#{reserva.estado.pendiente}]]</span>
                                 <span th:if="${r.estado == 'CONFIRMADA'}" class="badge bg-success">[[#{reserva.estado.confirmada}]]</span>
@@ -142,3 +142,120 @@
     </div>
 </section>
 
+<!-- ===================== US-12: Reporte ===================== -->
+
+<!-- Fragmento #5: formulario para elegir el rango de fechas -->
+<section th:fragment="filtroReporte" class="container py-3">
+    <h2 class="texto-hotel mb-1">
+        <i class="fa-solid fa-chart-column"></i> [[#{reporte.titulo}]] - [[${empresa.nombre}]]
+    </h2>
+    <p class="text-muted">[[#{reporte.descripcion}]]</p>
+
+    <form th:action="@{/admin/reservas/reporte}" method="get" class="card shadow-sm">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="desde" class="form-label">[[#{reporte.desde}]]</label>
+                <input type="date" id="desde" name="desde" class="form-control"
+                       th:value="${desde}" required/>
+            </div>
+            <div class="col-md-4">
+                <label for="hasta" class="form-label">[[#{reporte.hasta}]]</label>
+                <input type="date" id="hasta" name="hasta" class="form-control"
+                       th:value="${hasta}" required/>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="fa-solid fa-filter"></i> [[#{reporte.generar}]]
+                </button>
+            </div>
+        </div>
+    </form>
+</section>
+
+<!-- Fragmento #6: tarjetas con la cantidad de reservas y los ingresos -->
+<section th:fragment="resumenReporte" class="container pb-3">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <i class="fa-solid fa-calendar-days fa-2x texto-hotel"></i>
+                    <h3 class="mt-2 mb-0">[[${totalReservas}]]</h3>
+                    <small class="text-muted">[[#{reporte.cantidad}]]</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-around">
+                        <div>
+                            <h4 class="mb-0 text-warning">[[${totalPendientes}]]</h4>
+                            <small class="text-muted">[[#{reserva.pendientes}]]</small>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 text-success">[[${totalConfirmadas}]]</h4>
+                            <small class="text-muted">[[#{reserva.confirmadas}]]</small>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 text-danger">[[${totalCanceladas}]]</h4>
+                            <small class="text-muted">[[#{reserva.canceladas}]]</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm h-100 border-success">
+                <div class="card-body">
+                    <i class="fa-solid fa-sack-dollar fa-2x text-success"></i>
+                    <h3 class="mt-2 mb-0">&#8353;[[${#numbers.formatDecimal(ingresos, 1, 'COMMA', 2, 'POINT')}]]</h3>
+                    <small class="text-muted">[[#{reporte.ingresos}]]</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #7: detalle de las reservas que entran en el rango -->
+<section th:fragment="detalleReporte" class="container pb-4">
+    <div class="card shadow-sm">
+        <div class="card-header encabezado-seccion text-white">
+            <h4 class="mb-0">[[#{reporte.detalle}]]</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive" th:if="${!reservas.empty}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>[[#{reserva.cliente}]]</th>
+                            <th>[[#{reserva.habitacion}]]</th>
+                            <th>[[#{reserva.entrada}]]</th>
+                            <th>[[#{reserva.salida}]]</th>
+                            <th>[[#{reserva.total}]]</th>
+                            <th>[[#{reserva.estado}]]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reservas}">
+                            <td>[[${r.idReserva}]]</td>
+                            <td th:text="${r.cliente != null ? r.cliente.nombre : ''}"></td>
+                            <td><strong>[[${r.habitacion.numero}]]</strong></td>
+                            <td>[[${#temporals.format(r.fechaEntrada, 'dd/MM/yyyy')}]]</td>
+                            <td>[[${#temporals.format(r.fechaSalida, 'dd/MM/yyyy')}]]</td>
+                            <td>&#8353;[[${#numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT')}]]</td>
+                            <td>
+                                <span th:if="${r.estado == 'PENDIENTE'}" class="badge bg-warning text-dark">[[#{reserva.estado.pendiente}]]</span>
+                                <span th:if="${r.estado == 'CONFIRMADA'}" class="badge bg-success">[[#{reserva.estado.confirmada}]]</span>
+                                <span th:if="${r.estado == 'CANCELADA'}" class="badge bg-secondary">[[#{reserva.estado.cancelada}]]</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center p-2" th:if="${reservas.empty}">
+                <span>[[#{reporte.vacio}]]</span>
+            </div>
+        </div>
+    </div>
+</section>

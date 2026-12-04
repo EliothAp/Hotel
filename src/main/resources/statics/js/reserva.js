@@ -1,4 +1,4 @@
-
+//carga los datos de la cancelacion de la reserva
 document.addEventListener('DOMContentLoaded', function () {
     const cancelarModal = document.getElementById('cancelarModal');
     if (!cancelarModal) {

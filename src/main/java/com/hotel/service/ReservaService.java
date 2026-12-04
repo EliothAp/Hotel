@@ -4,6 +4,7 @@ import com.hotel.domain.Habitacion;
 import com.hotel.domain.Reserva;
 import com.hotel.repository.HabitacionRepository;
 import com.hotel.repository.ReservaRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -67,7 +68,8 @@ public class ReservaService {
 
         liberarHabitacion(reserva);
     }
-   
+
+    
     private void liberarHabitacion(Reserva reserva) {
 
         Habitacion habitacion = reserva.getHabitacion();
@@ -94,10 +96,36 @@ public class ReservaService {
     }
 
     
+    @Transactional(readOnly = true)
+    public List<Reserva> getReservasPorRango(Integer idEmpresa,
+            LocalDate desde, LocalDate hasta) {
+
+        if (desde.isAfter(hasta)) {
+            throw new IllegalArgumentException(
+                    "La fecha inicial no puede ser mayor que la final.");
+        }
+
+        return reservaRepository
+                .findByEmpresaIdEmpresaAndFechaEntradaBetweenOrderByFechaEntradaAsc(
+                        idEmpresa, desde, hasta);
+    }
+
+    public long contarPorEstado(List<Reserva> reservas, String estado) {
+        return reservas.stream()
+                .filter(r -> estado.equals(r.getEstado()))
+                .count();
+    }
+
+    public BigDecimal calcularIngresos(List<Reserva> reservas) {
+        return reservas.stream()
+                .filter(r -> CONFIRMADA.equals(r.getEstado()))
+                .map(Reserva::getTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     private Reserva buscarReserva(Integer idReserva) {
         return reservaRepository.findById(idReserva)
                 .orElseThrow(() -> new IllegalArgumentException(
                 "La reserva con ID " + idReserva + " no existe."));
     }
 }
-
