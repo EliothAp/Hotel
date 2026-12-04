@@ -55,18 +55,37 @@
                     </small>
                 </div>
 
-                <form th:action="@{/logout}" method="post">
-                    <button type="submit"
-                            class="btn btn-outline-danger"
-                            th:text="#{cliente.cerrarSesion}">
-                        Cerrar sesión
-                    </button>
-                </form>
+                <div class="d-flex gap-2 align-items-center">
+                    <a th:href="@{/cliente/reservaCliente/listado}"
+                       class="btn btn-outline-success">
+                        Mis reservas
+                    </a>
+
+                    <form th:action="@{/logout}" method="post" class="mb-0">
+                        <button type="submit"
+                                class="btn btn-outline-danger"
+                                th:text="#{cliente.cerrarSesion}">
+                            Cerrar sesión
+                        </button>
+                    </form>
+                </div>
 
             </div>
         </header>
 
         <main class="container py-5">
+
+            <div th:if="${mensaje}"
+                 class="alert alert-success"
+                 role="alert">
+                <span th:text="${mensaje}"></span>
+            </div>
+
+            <div th:if="${error}"
+                 class="alert alert-danger"
+                 role="alert">
+                <span th:text="${error}"></span>
+            </div>
 
             <section class="mb-4">
                 <h1 class="h3">
@@ -106,7 +125,7 @@
 
                         <div class="card h-100 shadow-sm">
 
-                            <div class="card-body">
+                            <div class="card-body d-flex flex-column">
 
                                 <h3 class="h5 card-title">
                                     <span th:text="#{cliente.habitacion}">Habitación</span>
@@ -139,23 +158,55 @@
                                     </span>
                                 </p>
 
-                                <span th:if="${habitacion.estado == 'DISPONIBLE'}"
-                                      class="badge bg-success"
-                                      th:text="#{cliente.disponible}">
-                                    Disponible
-                                </span>
+                                <div class="mb-3">
+                                    <span th:if="${habitacion.estado == 'DISPONIBLE'}"
+                                          class="badge bg-success"
+                                          th:text="#{cliente.disponible}">
+                                        Disponible
+                                    </span>
 
-                                <span th:if="${habitacion.estado == 'OCUPADA'}"
-                                      class="badge bg-danger"
-                                      th:text="#{cliente.ocupada}">
-                                    Ocupada
-                                </span>
+                                    <span th:if="${habitacion.estado == 'OCUPADA'}"
+                                          class="badge bg-danger"
+                                          th:text="#{cliente.ocupada}">
+                                        Ocupada
+                                    </span>
 
-                                <span th:if="${habitacion.estado == 'MANTENIMIENTO'}"
-                                      class="badge bg-warning text-dark"
-                                      th:text="#{cliente.mantenimiento}">
-                                    En mantenimiento
-                                </span>
+                                    <span th:if="${habitacion.estado == 'MANTENIMIENTO'}"
+                                          class="badge bg-warning text-dark"
+                                          th:text="#{cliente.mantenimiento}">
+                                        En mantenimiento
+                                    </span>
+                                </div>
+
+                                <form th:if="${habitacion.estado == 'DISPONIBLE'}"
+                                      th:action="@{/cliente/reservaCliente/crear}"
+                                      method="post"
+                                      class="mt-auto border-top pt-3">
+                                    <input type="hidden"
+                                           name="idHabitacion"
+                                           th:value="${habitacion.idHabitacion}"/>
+
+                                    <div class="mb-2">
+                                        <label class="form-label small mb-1">Fecha de entrada</label>
+                                        <input type="date"
+                                               name="fechaEntrada"
+                                               class="form-control form-control-sm"
+                                               required/>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small mb-1">Fecha de salida</label>
+                                        <input type="date"
+                                               name="fechaSalida"
+                                               class="form-control form-control-sm"
+                                               required/>
+                                    </div>
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm w-100">
+                                        Reservar habitación
+                                    </button>
+                                </form>
 
                             </div>
 

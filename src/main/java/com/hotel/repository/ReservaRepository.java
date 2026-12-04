@@ -27,3 +27,4 @@ public interface ReservaRepository extends JpaRepository<Reserva, Integer> {
     public long contarConfirmadasEnCurso(Integer idHabitacion,
             Integer idReservaExcluida, LocalDate fecha);
 }
+

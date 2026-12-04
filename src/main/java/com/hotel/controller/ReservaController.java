@@ -97,7 +97,6 @@ public class ReservaController {
             titulo = "error";
             mensaje = "reserva.error.confirmar";
         }
-
         agregarMensaje(redirectAttributes, titulo, mensaje);
         return "redirect:/admin/reservas/listado";
     }
@@ -158,3 +157,4 @@ public class ReservaController {
                         LocaleContextHolder.getLocale()));
     }
 }
+

@@ -67,8 +67,7 @@ public class ReservaService {
 
         liberarHabitacion(reserva);
     }
-
-    
+   
     private void liberarHabitacion(Reserva reserva) {
 
         Habitacion habitacion = reserva.getHabitacion();
@@ -101,3 +100,4 @@ public class ReservaService {
                 "La reserva con ID " + idReserva + " no existe."));
     }
 }
+
