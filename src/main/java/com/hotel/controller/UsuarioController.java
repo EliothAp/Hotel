@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.servlet.http.HttpServletRequest;
+import java.security.Principal;
 
 @Slf4j
 @Controller
@@ -92,11 +94,29 @@ public class UsuarioController {
     // US-11: Listado de clientes de un hotel
     @GetMapping("/clientes")
     public String clientes(
-            @RequestParam Integer idEmpresa,
+            HttpServletRequest request,
+            Principal principal,
             @RequestParam(required = false, defaultValue = "") String nombre,
             Model model) {
 
-        verificarAdministracion();
+        // Verificar que sea un ADMIN
+        if (!request.isUserInRole("ADMIN")) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Solo el administrador puede consultar los clientes.");
+        }
+
+        // Obtener el hotel del administrador que inició sesión
+        Usuario usuario = usuarioService.getUsuarioPorCorreo(principal.getName());
+
+        if (usuario == null || usuario.getEmpresa() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "El administrador no tiene un hotel asignado.");
+        }
+
+        Empresa empresa = usuario.getEmpresa();
+        Integer idEmpresa = empresa.getIdEmpresa();
 
         List<Usuario> clientes;
 
@@ -106,12 +126,12 @@ public class UsuarioController {
             clientes = usuarioService.buscarClientes(idEmpresa, nombre);
         }
 
+        model.addAttribute("empresa", empresa);
         model.addAttribute("clientes", clientes);
-        model.addAttribute("idEmpresa", idEmpresa);
         model.addAttribute("nombre", nombre);
         model.addAttribute("totalClientes", clientes.size());
 
-        return "usuario/clientes";
+        return "usuario/clientesHotel";
     }
 
     // US-13: Formulario público de registro de clientes

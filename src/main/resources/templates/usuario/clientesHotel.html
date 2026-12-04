@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{admin/fragmentos :: head}">
+        <title>Clientes</title>
+    </head>
+
+    <body>
+        <header th:replace="~{admin/fragmentos :: encabezado}"></header>
+
+        <main class="container py-4">
+
+            <div class="mb-4">
+                <h2 class="texto-hotel">[[#{clientes.titulo}]]</h2>
+                <p class="text-muted mb-0">
+                    [[#{clientes.descripcion}]]
+                </p>
+            </div>
+
+            <div class="card tarjeta-resumen">
+                <div class="card-body">
+
+                    <form th:action="@{/usuario/clientes}"
+                          method="get"
+                          class="row g-2 mb-4">
+
+                        <div class="col-md-8">
+                            <input type="text"
+                                   class="form-control"
+                                   name="nombre"
+                                   th:value="${nombre}"
+                                   th:placeholder="#{clientes.buscarPlaceholder}"/>
+                        </div>
+
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                [[#{clientes.buscar}]]
+                            </button>
+                        </div>
+
+                        <div class="col-md-2">
+                            <a th:href="@{/usuario/clientes}"
+                               class="btn btn-outline-secondary w-100">
+                                [[#{clientes.limpiar}]]
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">[[#{clientes.lista}]]</h5>
+                        <span class="text-muted">
+                            [[#{clientes.total}]]: [[${totalClientes}]]
+                        </span>
+                    </div>
+
+                    <div class="table-responsive"
+                         th:if="${clientes != null and !clientes.empty}">
+
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>[[#{clientes.nombre}]]</th>
+                                    <th>[[#{clientes.correo}]]</th>
+                                    <th>[[#{clientes.telefono}]]</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <tr th:each="cliente : ${clientes}">
+                                    <td th:text="${cliente.nombre}"></td>
+                                    <td th:text="${cliente.correo}"></td>
+                                    <td th:text="${cliente.telefono}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center text-muted py-4"
+                         th:if="${clientes == null or clientes.empty}">
+                        <i class="fa-solid fa-users fa-2x mb-2"></i>
+                        <p class="mb-0">[[#{clientes.sinResultados}]]</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+
+        <footer th:replace="~{admin/fragmentos :: pie}"></footer>
+    </body>
+</html>

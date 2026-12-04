@@ -64,6 +64,11 @@
                             <i class="fa-solid fa-house"></i> [[#{admin.inicio}]]
                         </a>
                     </li>
+                    <li class="nav-item px-2">
+                        <a class="nav-link" th:href="@{/usuario/clientes}">
+                            <i class="fa-solid fa-users"></i> [[#{admin.clientes}]]
+                        </a>
+                    </li>
                 </ul>
                 <!-- El cierre de sesión de Spring Security debe enviarse por POST -->
                 <form th:action="@{/logout}" method="post">
