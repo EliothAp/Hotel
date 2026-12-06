@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.hotel.domain.ReservaCliente;
+import com.hotel.service.HabitacionService;
+import com.hotel.service.ReservaClienteService;
 
 @Controller
 @RequiredArgsConstructor
@@ -28,6 +31,8 @@ public class ReservaController {
 
     private final ReservaService reservaService;
     private final UsuarioService usuarioService;
+    private final ReservaClienteService reservaClienteService;
+    private final HabitacionService habitacionService;
     private final MessageSource messageSource;
 
     private Usuario obtenerAdmin(Principal principal) {
@@ -72,56 +77,53 @@ public class ReservaController {
         model.addAttribute("totalPendientes", pendientes);
         model.addAttribute("totalConfirmadas", confirmadas);
         model.addAttribute("totalCanceladas", canceladas);
+        model.addAttribute("clientes",
+                usuarioService.getClientesPorEmpresa(empresa.getIdEmpresa()));
+        model.addAttribute("habitacionesDisponibles",
+                habitacionService.getHabitaciones(empresa.getIdEmpresa()).stream()
+                        .filter(h -> "DISPONIBLE".equals(h.getEstado()))
+                        .toList());
 
         return "reserva/listado";
     }
-
-    @GetMapping("/reporte")
-    public String reporte(
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-            @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+    
+    @PostMapping("/crear")
+    public String crear(
+            @RequestParam Integer idCliente,
+            @RequestParam Integer idHabitacion,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEntrada,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaSalida,
             Principal principal,
-            Model model) {
+            RedirectAttributes redirectAttributes) {
 
-        Usuario usuario = obtenerAdmin(principal);
-        var empresa = usuario.getEmpresa();
+        Usuario admin = obtenerAdmin(principal);
 
-        LocalDate hoy = LocalDate.now();
-        if (desde == null) {
-            desde = hoy.withDayOfMonth(1);
+        // El cliente tiene que existir, ser CLIENTE y ser del mismo hotel
+        Usuario cliente = usuarioService.getUsuario(idCliente).orElse(null);
+        if (cliente == null
+                || cliente.getRol() == null
+                || !"CLIENTE".equals(cliente.getRol().getNombre())
+                || cliente.getEmpresa() == null
+                || !admin.getEmpresa().getIdEmpresa().equals(cliente.getEmpresa().getIdEmpresa())) {
+            agregarMensaje(redirectAttributes, "error", "reserva.error.cliente");
+            return "redirect:/admin/reservas/listado";
         }
-        if (hasta == null) {
-            hasta = hoy.withDayOfMonth(hoy.lengthOfMonth());
-        }
-
-        List<Reserva> reservas = List.of();
 
         try {
-            reservas = reservaService.getReservasPorRango(
-                    empresa.getIdEmpresa(), desde, hasta);
+            ReservaCliente reserva = reservaClienteService.crearReservaPendiente(
+                    cliente, idHabitacion, fechaEntrada, fechaSalida);
 
-        } catch (IllegalArgumentException e) {
-            model.addAttribute("error",
-                    messageSource.getMessage("reporte.error.rango",
-                            null, LocaleContextHolder.getLocale()));
+            redirectAttributes.addFlashAttribute("todoOk",
+                    messageSource.getMessage("reserva.creada",
+                            new Object[]{reserva.getIdReserva(), cliente.getNombre(), reserva.getTotal()},
+                            LocaleContextHolder.getLocale()));
+
+            return "redirect:/admin/reservas/gestionar?idReserva=" + reserva.getIdReserva();
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/admin/reservas/listado";
         }
-
-        model.addAttribute("empresa", empresa);
-        model.addAttribute("desde", desde);
-        model.addAttribute("hasta", hasta);
-        model.addAttribute("reservas", reservas);
-        model.addAttribute("totalReservas", reservas.size());
-        model.addAttribute("totalPendientes",
-                reservaService.contarPorEstado(reservas, ReservaService.PENDIENTE));
-        model.addAttribute("totalConfirmadas",
-                reservaService.contarPorEstado(reservas, ReservaService.CONFIRMADA));
-        model.addAttribute("totalCanceladas",
-                reservaService.contarPorEstado(reservas, ReservaService.CANCELADA));
-        model.addAttribute("ingresos", reservaService.calcularIngresos(reservas));
-
-        return "reserva/reporte";
     }
 
     @PostMapping("/confirmar")
@@ -178,6 +180,54 @@ public class ReservaController {
 
         agregarMensaje(redirectAttributes, titulo, mensaje);
         return "redirect:/admin/reservas/listado";
+    }
+
+    @GetMapping("/reporte")
+    public String reporte(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            Principal principal,
+            Model model) {
+
+        Usuario usuario = obtenerAdmin(principal);
+        var empresa = usuario.getEmpresa();
+
+        LocalDate hoy = LocalDate.now();
+        if (desde == null) {
+            desde = hoy.withDayOfMonth(1);
+        }
+        if (hasta == null) {
+            hasta = hoy.withDayOfMonth(hoy.lengthOfMonth());
+        }
+
+        List<Reserva> reservas = List.of();
+
+        try {
+            reservas = reservaService.getReservasPorRango(
+                    empresa.getIdEmpresa(), desde, hasta);
+
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error",
+                    messageSource.getMessage("reporte.error.rango",
+                            null, LocaleContextHolder.getLocale()));
+        }
+
+        model.addAttribute("empresa", empresa);
+        model.addAttribute("desde", desde);
+        model.addAttribute("hasta", hasta);
+        model.addAttribute("reservas", reservas);
+        model.addAttribute("totalReservas", reservas.size());
+        model.addAttribute("totalPendientes",
+                reservaService.contarPorEstado(reservas, ReservaService.PENDIENTE));
+        model.addAttribute("totalConfirmadas",
+                reservaService.contarPorEstado(reservas, ReservaService.CONFIRMADA));
+        model.addAttribute("totalCanceladas",
+                reservaService.contarPorEstado(reservas, ReservaService.CANCELADA));
+        model.addAttribute("ingresos", reservaService.calcularIngresos(reservas));
+
+        return "reserva/reporte";
     }
 
     private void validarReservaDelHotel(Integer idReserva, Usuario usuario) {

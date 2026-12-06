@@ -11,6 +11,7 @@
         <section th:replace="~{reserva/fragmentos :: resumen}"></section>
         <section th:replace="~{reserva/fragmentos :: listado}"></section>
         <section th:replace="~{reserva/fragmentos :: modalCancelar}"></section>
+        <section th:replace="~{reserva/fragmentos :: modalNueva}"></section>
         <div class="container-fluid px-4 mt-3" sec:authorize="hasRole('ROLE_ADMIN')">
             <a th:href="@{/admin/dashboard}" class="btn btn-hotel">
                 <i class="fa-solid fa-arrow-left"></i>

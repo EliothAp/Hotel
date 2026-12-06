@@ -51,8 +51,12 @@
 <!-- Fragmento #3: tabla de reservas con los botones Confirmar y Cancelar -->
 <section th:fragment="listado" class="container pb-4">
     <div class="card shadow-sm">
-        <div class="card-header encabezado-seccion text-white">
+                <div class="card-header encabezado-seccion text-white d-flex justify-content-between align-items-center">
             <h4 class="mb-0">[[#{admin.reservas}]]</h4>
+            <button type="button" class="btn btn-light btn-sm"
+                    data-bs-toggle="modal" data-bs-target="#nuevaReservaModal">
+                <i class="fa-solid fa-plus"></i> [[#{reserva.nueva}]]
+            </button>
         </div>
         <div class="card-body">
             <div class="table-responsive" th:if="${reservas != null and !reservas.empty}">
@@ -115,6 +119,63 @@
             </div>
             <div class="text-center p-2" th:if="${reservas == null or reservas.empty}">
                 <span>[[#{lista.vacia}]]</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!--- Ventana de Admin para crear reserva -->
+<section th:fragment="modalNueva">
+    <div class="modal fade" id="nuevaReservaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/admin/reservas/crear}" method="post">
+                    <div class="modal-header encabezado-seccion text-white">
+                        <h5 class="modal-title"><i class="fa-solid fa-plus"></i> [[#{reserva.nueva}]]</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div th:if="${clientes.empty or habitacionesDisponibles.empty}" class="alert alert-warning">
+                            [[#{reserva.nueva.faltanDatos}]]
+                        </div>
+                        <div class="mb-3">
+                            <label for="nuevaCliente" class="form-label">[[#{reserva.cliente}]]</label>
+                            <select id="nuevaCliente" name="idCliente" class="form-select" required>
+                                <option th:each="c : ${clientes}" th:value="${c.idUsuario}">
+                                    [[${c.nombre}]] ([[${c.correo}]])
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nuevaHabitacion" class="form-label">[[#{reserva.habitacion}]]</label>
+                            <select id="nuevaHabitacion" name="idHabitacion" class="form-select" required>
+                                <option th:each="h : ${habitacionesDisponibles}" th:value="${h.idHabitacion}">
+                                    [[${h.numero}]] - [[${h.tipoHabitacion.nombre}]]
+                                    (&#8353;[[${#numbers.formatDecimal(h.tipoHabitacion.precioNoche, 1, 'COMMA', 0, 'POINT')}]] [[#{reserva.nueva.porNoche}]])
+                                </option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label for="nuevaEntrada" class="form-label">[[#{reserva.entrada}]]</label>
+                                <input type="date" id="nuevaEntrada" name="fechaEntrada" class="form-control"
+                                       th:min="${#temporals.createToday()}" required/>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label for="nuevaSalida" class="form-label">[[#{reserva.salida}]]</label>
+                                <input type="date" id="nuevaSalida" name="fechaSalida" class="form-control"
+                                       th:min="${#temporals.createToday()}" required/>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-0">[[#{reserva.nueva.ayuda}]]</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">[[#{reserva.volver}]]</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{reserva.nueva.crear}]]
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

@@ -47,6 +47,10 @@ public class ReservaClienteService {
             throw new IllegalArgumentException("La fecha de salida debe ser posterior a la fecha de entrada.");
         }
 
+        if (fechaEntrada.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha de entrada no puede ser anterior a hoy.");
+        }
+
         Habitacion habitacion = habitacionRepository.findById(idHabitacion)
                 .orElseThrow(() -> new IllegalArgumentException("La habitación no existe."));
 
