@@ -80,7 +80,17 @@
                                 <td th:text="${admin.nombre}">Nombre</td>
                                 <td th:text="${admin.correo}">correo@hotel.com</td>
                                 <td th:text="${admin.telefono}">88888888</td>
-                                <td th:text="${admin.empresa.nombre}">Hotel</td>
+                                <td>
+                                    <span th:if="${admin.empresa != null}"
+                                          th:text="${admin.empresa.nombre}">
+                                        Hotel
+                                    </span>
+
+                                    <span th:unless="${admin.empresa != null}"
+                                          th:text="#{usuario.sinHotelAsignado}">
+                                        Sin hotel asignado
+                                    </span>
+                                </td>
 
                                 <td>
                                     <span th:if="${admin.activo}"
