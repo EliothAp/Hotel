@@ -1,12 +1,15 @@
 package com.hotel.service;
 
 import com.hotel.domain.Habitacion;
+import com.hotel.domain.PagoCliente;
 import com.hotel.domain.ReservaCliente;
 import com.hotel.domain.Usuario;
 import com.hotel.repository.HabitacionRepository;
+import com.hotel.repository.PagoClienteRepository;
 import com.hotel.repository.ReservaClienteRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -17,17 +20,20 @@ public class ReservaClienteService {
 
     private final ReservaClienteRepository reservaClienteRepository;
     private final HabitacionRepository habitacionRepository;
+    private final PagoClienteRepository pagoClienteRepository;
 
     public ReservaClienteService(
             ReservaClienteRepository reservaClienteRepository,
-            HabitacionRepository habitacionRepository) {
+            HabitacionRepository habitacionRepository,
+            PagoClienteRepository pagoClienteRepository) {
         this.reservaClienteRepository = reservaClienteRepository;
         this.habitacionRepository = habitacionRepository;
+        this.pagoClienteRepository = pagoClienteRepository;
     }
 
     @Transactional(readOnly = true)
     public List<ReservaCliente> getReservasCliente(Integer idCliente) {
-        return reservaClienteRepository.findByClienteIdUsuario(idCliente);
+        return reservaClienteRepository.findByClienteIdUsuarioOrderByIdReservaDesc(idCliente);
     }
 
     @Transactional
@@ -67,13 +73,70 @@ public class ReservaClienteService {
                 .multiply(BigDecimal.valueOf(noches));
 
         ReservaCliente reserva = new ReservaCliente();
-        reserva.setEmpresa(habitacion.getEmpresa()); // <-- Aquí va el punto 2
+        reserva.setEmpresa(habitacion.getEmpresa());
         reserva.setCliente(cliente);
         reserva.setHabitacion(habitacion);
         reserva.setFechaEntrada(fechaEntrada);
         reserva.setFechaSalida(fechaSalida);
         reserva.setEstado("PENDIENTE");
         reserva.setTotal(total);
+
+        return reservaClienteRepository.save(reserva);
+    }
+
+    @Transactional
+    public PagoCliente pagarReserva(Integer idReserva, Integer idCliente, String metodoPago) {
+        ReservaCliente reserva = reservaClienteRepository
+                .findByIdReservaAndClienteIdUsuario(idReserva, idCliente)
+                .orElseThrow(() -> new IllegalArgumentException("La reserva no existe o no pertenece al cliente."));
+
+        if (!"PENDIENTE".equalsIgnoreCase(reserva.getEstado())) {
+            throw new IllegalStateException("Solo se pueden pagar reservas en estado PENDIENTE.");
+        }
+
+        if (reserva.getTotal() == null || reserva.getTotal().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalStateException("El monto de la reserva no es válido para procesar el pago.");
+        }
+
+        String metodoLimpio = (metodoPago == null || metodoPago.isBlank())
+                ? "SIMULADO"
+                : metodoPago.trim().toUpperCase();
+
+        PagoCliente pago = new PagoCliente();
+        pago.setReserva(reserva);
+        pago.setMonto(reserva.getTotal());
+        pago.setMetodo(metodoLimpio);
+        pago.setFecha(LocalDateTime.now());
+
+        PagoCliente pagoGuardado = pagoClienteRepository.save(pago);
+
+        reserva.setEstado("CONFIRMADA");
+        reservaClienteRepository.save(reserva);
+
+        return pagoGuardado;
+    }
+
+    @Transactional
+    public ReservaCliente cancelarReserva(Integer idReserva, Integer idCliente) {
+        ReservaCliente reserva = reservaClienteRepository
+                .findByIdReservaAndClienteIdUsuario(idReserva, idCliente)
+                .orElseThrow(() -> new IllegalArgumentException("La reserva no existe o no pertenece al cliente."));
+
+        String estadoActual = reserva.getEstado();
+        boolean esCancelable = "PENDIENTE".equalsIgnoreCase(estadoActual)
+                || "CONFIRMADA".equalsIgnoreCase(estadoActual);
+
+        if (!esCancelable) {
+            throw new IllegalStateException("Solo se pueden cancelar reservas en estado PENDIENTE o CONFIRMADA.");
+        }
+
+        reserva.setEstado("CANCELADA");
+
+        Habitacion habitacion = reserva.getHabitacion();
+        if (habitacion != null) {
+            habitacion.setEstado("DISPONIBLE");
+            habitacionRepository.save(habitacion);
+        }
 
         return reservaClienteRepository.save(reserva);
     }

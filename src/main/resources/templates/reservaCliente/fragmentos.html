@@ -32,6 +32,7 @@
                                     <th>Fecha de salida</th>
                                     <th>[[#{habitacion.estado}]]</th>
                                     <th>Total</th>
+                                    <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -46,6 +47,42 @@
                                         <span th:if="${r.estado == 'CANCELADA'}" class="badge bg-secondary">CANCELADA</span>
                                     </td>
                                     <td>₡[[${#numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT')}]]</td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <form th:if="${r.estado == 'PENDIENTE'}"
+                                                  th:action="@{/cliente/reservaCliente/pagar}"
+                                                  method="post"
+                                                  class="d-inline-flex gap-1 align-items-center">
+                                                <input type="hidden" name="idReserva" th:value="${r.idReserva}"/>
+                                                <select name="metodoPago" class="form-select form-select-sm" style="width: auto;">
+                                                    <option value="SIMULADO">Simulado</option>
+                                                    <option value="TARJETA">Tarjeta</option>
+                                                    <option value="EFECTIVO">Efectivo</option>
+                                                    <option value="TRANSFERENCIA">Transferencia</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    <i class="fa-solid fa-credit-card"></i> Pagar
+                                                </button>
+                                            </form>
+
+                                            <form th:if="${r.estado == 'PENDIENTE' or r.estado == 'CONFIRMADA'}"
+                                                  th:action="@{/cliente/reservaCliente/cancelar}"
+                                                  method="post"
+                                                  class="d-inline">
+                                                <input type="hidden" name="idReserva" th:value="${r.idReserva}"/>
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        onclick="return confirm('¿Deseas cancelar esta reserva?');">
+                                                    <i class="fa-solid fa-ban"></i> Cancelar
+                                                </button>
+                                            </form>
+
+                                            <span th:unless="${r.estado == 'PENDIENTE' or r.estado == 'CONFIRMADA'}"
+                                                  class="text-muted small">
+                                                Sin acciones
+                                            </span>
+                                        </div>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
