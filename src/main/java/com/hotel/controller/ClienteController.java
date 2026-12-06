@@ -3,6 +3,7 @@ package com.hotel.controller;
 import com.hotel.domain.Usuario;
 import com.hotel.service.UsuarioService;
 import com.hotel.service.HabitacionService;
+import com.hotel.service.ServicioService;
 import java.security.Principal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ public class ClienteController {
 
     private final UsuarioService usuarioService;
     private final HabitacionService habitacionService;
+    private final ServicioService servicioService;
 
     @GetMapping("/inicio")
     public String inicio(Principal principal, Model model) {
@@ -59,6 +61,9 @@ public class ClienteController {
 
         model.addAttribute("habitaciones",
                 habitacionService.getHabitaciones(usuario.getEmpresa().getIdEmpresa()));
+        
+                model.addAttribute("servicios",
+                servicioService.getServiciosActivos(usuario.getEmpresa().getIdEmpresa()));
 
         return "cliente/inicio";
     }

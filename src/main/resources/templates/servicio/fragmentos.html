@@ -1,0 +1,134 @@
+<!-- Fragmento #1: título, botón agregar y tabla de servicios -->
+<section th:fragment="listado" class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="texto-hotel mb-1">
+                <i class="fa-solid fa-bell-concierge"></i> [[#{servicio.listado}]] - [[${empresa.nombre}]]
+            </h2>
+            <p class="text-muted mb-0">[[#{servicio.descripcionPagina}]]</p>
+        </div>
+        <button type="button" class="btn btn-success"
+                data-bs-toggle="modal" data-bs-target="#servicioModal"
+                data-modo="agregar" th:data-titulo="#{servicio.agregar}">
+            <i class="fa-solid fa-plus"></i> [[#{servicio.agregar}]]
+        </button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header encabezado-seccion text-white d-flex justify-content-between">
+            <h4 class="mb-0">[[#{servicio.listado}]]</h4>
+            <span>[[#{servicio.total}]]: [[${totalServicios}]]</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive" th:if="${!servicios.empty}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>[[#{servicio.nombre}]]</th>
+                            <th>[[#{servicio.precio}]]</th>
+                            <th>[[#{servicio.estado}]]</th>
+                            <th>[[#{reserva.acciones}]]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="s : ${servicios}">
+                            <td>[[${s.idServicio}]]</td>
+                            <td><strong>[[${s.nombre}]]</strong></td>
+                            <td>&#8353;[[${#numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')}]]</td>
+                            <td>
+                                <span th:if="${s.activo}" class="badge bg-success">[[#{servicio.activo}]]</span>
+                                <span th:unless="${s.activo}" class="badge bg-secondary">[[#{servicio.inactivo}]]</span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#servicioModal"
+                                        data-modo="editar" th:data-titulo="#{servicio.editar}"
+                                        th:data-id="${s.idServicio}" th:data-nombre="${s.nombre}"
+                                        th:data-precio="${s.precio}" th:data-activo="${s.activo}">
+                                    <i class="fa-solid fa-pen"></i> [[#{accion.actualizar}]]
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#eliminarServicioModal"
+                                        th:data-id="${s.idServicio}" th:data-nombre="${s.nombre}">
+                                    <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center p-2" th:if="${servicios.empty}">
+                <span>[[#{servicio.vacio}]]</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #2: ventana para agregar o editar un servicio -->
+<section th:fragment="modalServicio">
+    <div class="modal fade" id="servicioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="servicioForm" th:action="@{/servicio/guardar}" method="post">
+                    <!-- Vacío = servicio nuevo; con número = editar ese servicio -->
+                    <input type="hidden" id="servicioId" name="idServicio"/>
+                    <div class="modal-header" id="servicioModalHeader">
+                        <h5 class="modal-title" id="servicioModalTitulo"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="servicioNombre" class="form-label">[[#{servicio.nombre}]]</label>
+                            <input type="text" class="form-control" id="servicioNombre" name="nombre"
+                                   maxlength="50" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label for="servicioPrecio" class="form-label">[[#{servicio.precio}]] (&#8353;)</label>
+                            <input type="number" class="form-control" id="servicioPrecio" name="precio"
+                                   min="0.01" step="0.01" required/>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="servicioActivo" name="activo" value="true" checked/>
+                            <input type="hidden" name="_activo" value="on"/>
+                            <label class="form-check-label" for="servicioActivo">[[#{servicio.activo}]]</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">[[#{reserva.volver}]]</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fa-solid fa-floppy-disk"></i> [[#{accion.guardar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #3: ventana para confirmar la eliminación -->
+<section th:fragment="modalEliminar">
+    <div class="modal fade" id="eliminarServicioModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form th:action="@{/servicio/eliminar}" method="post">
+                    <input type="hidden" id="eliminarServicioId" name="idServicio"/>
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">[[#{accion.confirmar}]]</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" th:aria-label="#{accion.cerrar}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>[[#{accion.confirmar.texto1}]] <strong id="eliminarServicioNombre"></strong>?</p>
+                        <p class="text-muted small mb-0">[[#{servicio.eliminarAviso}]]</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">[[#{reserva.volver}]]</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fa-solid fa-trash"></i> [[#{accion.eliminar}]]
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>

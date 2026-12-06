@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.hotel.service;
+
 import com.hotel.domain.Servicio;
 import com.hotel.repository.ServicioRepository;
 import java.util.List;
@@ -13,7 +14,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 /**
  *
  * @author rueda
@@ -23,16 +23,29 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 
 public class ServicioService {
-    private final ServicioRepository servicioRepository;   
+
+    private final ServicioRepository servicioRepository;
 
     @Transactional(readOnly = true)
     public List<Servicio> getServicios(boolean activo) {
-        if (activo) {            
+        if (activo) {
             return servicioRepository.findByActivoTrue();
         }
         return servicioRepository.findAll();
     }
-    
+
+    // US-10: servicios de un solo hotel (los que ve el admin)
+    @Transactional(readOnly = true)
+    public List<Servicio> getServiciosPorEmpresa(Integer idEmpresa) {
+        return servicioRepository.findByEmpresaIdEmpresaOrderByNombreAsc(idEmpresa);
+    }
+
+    // US-10: servicios activos de un hotel (los que se pueden agregar a una reserva)
+    @Transactional(readOnly = true)
+    public List<Servicio> getServiciosActivos(Integer idEmpresa) {
+        return servicioRepository.findByEmpresaIdEmpresaAndActivoTrueOrderByNombreAsc(idEmpresa);
+    }
+
     @Transactional(readOnly = true)
     public Optional<Servicio> getServicio(Integer idServicio) {
         return servicioRepository.findById(idServicio);

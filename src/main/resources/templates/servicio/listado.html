@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <!-- US-10: CRUD de servicios extra del hotel -->
+    <head th:replace="~{admin/fragmentos :: head}"></head>
+
+    <body>
+        <header th:replace="~{admin/fragmentos :: encabezado}"></header>
+
+        <section th:replace="~{reserva/fragmentos :: mensajes}"></section>
+        <section th:replace="~{servicio/fragmentos :: listado}"></section>
+        <section th:replace="~{servicio/fragmentos :: modalServicio}"></section>
+        <section th:replace="~{servicio/fragmentos :: modalEliminar}"></section>
+
+        <footer th:replace="~{admin/fragmentos :: pie}"></footer>
+        <script th:src="@{/js/servicio.js}"></script>
+    </body>
+</html>

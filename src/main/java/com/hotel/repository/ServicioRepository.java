@@ -19,4 +19,9 @@ public interface ServicioRepository extends JpaRepository<Servicio, Integer> {
     //Se crea una consulta derivada para recuperar solo los productos activas
     public List<Servicio> findByActivoTrue();
     
+    // US-10: servicios de un solo hotel, ordenados por nombre
+    public List<Servicio> findByEmpresaIdEmpresaOrderByNombreAsc(Integer idEmpresa);
+
+    // US-10: servicios activos de un hotel (los que se pueden agregar a una reserva)
+    public List<Servicio> findByEmpresaIdEmpresaAndActivoTrueOrderByNombreAsc(Integer idEmpresa);
 } 

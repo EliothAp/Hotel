@@ -39,39 +39,7 @@
 
     <body>
 
-        <header class="bg-white shadow-sm py-3">
-            <div class="container d-flex justify-content-between
-                 align-items-center">
-
-                <div>
-                    <h3 class="text-success mb-0"
-                        th:text="${empresa.nombre}">
-                        Nombre del hotel
-                    </h3>
-
-                    <small class="text-muted"
-                           th:text="#{cliente.sistema}">
-                        Sistema Hotel
-                    </small>
-                </div>
-
-                <div class="d-flex gap-2 align-items-center">
-                    <a th:href="@{/cliente/reservaCliente/listado}"
-                       class="btn btn-outline-success">
-                        Mis reservas
-                    </a>
-
-                    <form th:action="@{/logout}" method="post" class="mb-0">
-                        <button type="submit"
-                                class="btn btn-outline-danger"
-                                th:text="#{cliente.cerrarSesion}">
-                            Cerrar sesión
-                        </button>
-                    </form>
-                </div>
-
-            </div>
-        </header>
+        <header th:replace="~{cliente/fragmentos :: encabezado}"></header>
 
         <main class="container py-5">
 
@@ -187,7 +155,7 @@
                                            th:value="${habitacion.idHabitacion}"/>
 
                                     <div class="mb-2">
-                                        <label class="form-label small mb-1">Fecha de entrada</label>
+                                        <label class="form-label small mb-1" th:text="#{reservaCliente.fechaEntrada}">Fecha de entrada</label>
                                         <input type="date"
                                                name="fechaEntrada"
                                                class="form-control form-control-sm"
@@ -195,15 +163,33 @@
                                     </div>
 
                                     <div class="mb-3">
-                                        <label class="form-label small mb-1">Fecha de salida</label>
+                                        <label class="form-label small mb-1" th:text="#{reservaCliente.fechaSalida}">Fecha de salida</label>
                                         <input type="date"
                                                name="fechaSalida"
                                                class="form-control form-control-sm"
                                                required/>
                                     </div>
 
+                                    <!-- US-10: el cliente elige los servicios extra al reservar.
+                                         Cada servicio manda su id y su cantidad (0 = no lo quiere). -->
+                                    <div th:if="${!servicios.empty}" class="mb-3">
+                                        <label class="form-label small mb-1 fw-bold" th:text="#{reservaCliente.servicios}">Servicios extra</label>
+                                        <div th:each="s : ${servicios}"
+                                             class="d-flex justify-content-between align-items-center small mb-1">
+                                            <input type="hidden" name="idServicios" th:value="${s.idServicio}"/>
+                                            <span>
+                                                [[${s.nombre}]]
+                                                <span class="text-muted">(&#8353;[[${#numbers.formatDecimal(s.precio, 1, 'COMMA', 0, 'POINT')}]])</span>
+                                            </span>
+                                            <input type="number" name="cantidades" value="0" min="0" max="20"
+                                                   class="form-control form-control-sm" style="width: 70px;"/>
+                                        </div>
+                                        <small class="text-muted" th:text="#{reservaCliente.serviciosAyuda}">Indique la cantidad; 0 si no lo desea.</small>
+                                    </div>
+
                                     <button type="submit"
-                                            class="btn btn-success btn-sm w-100">
+                                            class="btn btn-success btn-sm w-100"
+                                            th:text="#{reservaCliente.reservar}">
                                         Reservar habitación
                                     </button>
                                 </form>

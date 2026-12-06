@@ -83,6 +83,11 @@
                                 <span th:if="${r.estado == 'CANCELADA'}" class="badge bg-secondary">[[#{reserva.estado.cancelada}]]</span>
                             </td>
                             <td>
+                                <!-- US-09 y US-10: servicios extra y pagos de la reserva -->
+                                <a th:href="@{/admin/reservas/gestionar(idReserva=${r.idReserva})}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fa-solid fa-file-invoice-dollar"></i> [[#{reserva.gestionar}]]
+                                </a>
+
                                 <!-- Confirmar: solo aparece si la reserva está pendiente -->
                                 <form th:if="${r.estado == 'PENDIENTE'}"
                                       th:action="@{/admin/reservas/confirmar}"

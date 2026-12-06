@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <!-- US-09 y US-10: gestionar una reserva (servicios extra + pagos) -->
+    <head th:replace="~{admin/fragmentos :: head}"></head>
+
+    <body>
+        <header th:replace="~{admin/fragmentos :: encabezado}"></header>
+
+        <section th:replace="~{reserva/fragmentos :: mensajes}"></section>
+
+        <section class="container pb-4">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <section th:replace="~{reserva/gestion :: datosReserva}"></section>
+                    <section th:replace="~{reserva/gestion :: servicios}"></section>
+                    <section th:replace="~{reserva/gestion :: pagos}"></section>
+                </div>
+                <div class="col-lg-4">
+                    <section th:replace="~{reserva/gestion :: resumen}"></section>
+                </div>
+            </div>
+        </section>
+
+        <footer th:replace="~{admin/fragmentos :: pie}"></footer>
+    </body>
+</html>

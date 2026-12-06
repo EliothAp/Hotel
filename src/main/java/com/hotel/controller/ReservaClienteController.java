@@ -3,9 +3,11 @@ package com.hotel.controller;
 import com.hotel.domain.ReservaCliente;
 import com.hotel.domain.Usuario;
 import com.hotel.service.ReservaClienteService;
+import com.hotel.service.ReservaServicioService;
 import com.hotel.service.UsuarioService;
 import java.security.Principal;
 import java.time.LocalDate;
+import org.springframework.context.MessageSource;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -16,6 +18,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import com.hotel.service.ReservaServicioService;
+import java.math.BigDecimal;
+import java.util.List;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 @Controller
 @RequestMapping("/cliente/reservaCliente")
@@ -23,12 +30,18 @@ public class ReservaClienteController {
 
     private final ReservaClienteService reservaClienteService;
     private final UsuarioService usuarioService;
+    private final ReservaServicioService reservaServicioService;
+    private final MessageSource messageSource;
 
     public ReservaClienteController(
             ReservaClienteService reservaClienteService,
-            UsuarioService usuarioService) {
+            UsuarioService usuarioService,
+            ReservaServicioService reservaServicioService,
+            MessageSource messageSource) {
         this.reservaClienteService = reservaClienteService;
         this.usuarioService = usuarioService;
+        this.reservaServicioService = reservaServicioService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping("/listado")
@@ -47,19 +60,35 @@ public class ReservaClienteController {
             @RequestParam() Integer idHabitacion,
             @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaEntrada,
             @RequestParam() @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaSalida,
+            @RequestParam(required = false) List<Integer> idServicios,
+            @RequestParam(required = false) List<Integer> cantidades,
             Principal principal,
             RedirectAttributes redirectAttributes) {
 
         Usuario cliente = obtenerCliente(principal);
 
         try {
+            reservaServicioService.validarServiciosElegidos(
+                    cliente.getEmpresa().getIdEmpresa(), idServicios, cantidades);
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("error", messageSource.getMessage(
+                    ex.getMessage(), null, LocaleContextHolder.getLocale()));
+            return "redirect:/cliente/inicio";
+        }
+
+        try {
             ReservaCliente reserva = reservaClienteService.crearReservaPendiente(
                     cliente, idHabitacion, fechaEntrada, fechaSalida);
+
+            BigDecimal servicios = reservaServicioService.agregarServiciosElegidos(
+                    reserva.getIdReserva(), idServicios, cantidades);
+            BigDecimal total = reserva.getTotal().add(servicios);
+
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Reserva #" + reserva.getIdReserva()
-                    + " creada en estado PENDIENTE por un total de ₡"
-                    + reserva.getTotal() + ".");
+                    messageSource.getMessage("reservaCliente.creada",
+                            new Object[]{reserva.getIdReserva(), total},
+                            LocaleContextHolder.getLocale()));
             return "redirect:/cliente/reservaCliente/listado";
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());

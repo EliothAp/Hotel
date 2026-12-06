@@ -1,0 +1,200 @@
+<!-- Fragmento #1: datos de la reserva -->
+<section th:fragment="datosReserva" class="mb-4">
+    <a th:href="@{/admin/reservas/listado}" class="btn btn-link px-0 mb-2">
+        <i class="fa-solid fa-arrow-left"></i> [[#{gestion.volver}]]
+    </a>
+    <h2 class="texto-hotel mb-3">
+        <i class="fa-solid fa-file-invoice-dollar"></i> [[#{gestion.titulo}]] #[[${reserva.idReserva}]]
+    </h2>
+
+    <div th:if="${cancelada}" class="alert alert-secondary">
+        <i class="fa-solid fa-ban"></i> [[#{gestion.cancelada}]]
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body row g-3">
+            <div class="col-md-4">
+                <small class="text-muted d-block">[[#{reserva.cliente}]]</small>
+                <strong>[[${reserva.cliente.nombre}]]</strong>
+            </div>
+            <div class="col-md-2">
+                <small class="text-muted d-block">[[#{reserva.habitacion}]]</small>
+                <strong>[[${reserva.habitacion.numero}]]</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">[[#{reserva.entrada}]] - [[#{reserva.salida}]]</small>
+                <strong>[[${#temporals.format(reserva.fechaEntrada, 'dd/MM/yyyy')}]] - [[${#temporals.format(reserva.fechaSalida, 'dd/MM/yyyy')}]]</strong>
+                <small class="text-muted">([[${noches}]] [[#{gestion.noches}]])</small>
+            </div>
+            <div class="col-md-2">
+                <small class="text-muted d-block">[[#{reserva.estado}]]</small>
+                <span th:if="${reserva.estado == 'PENDIENTE'}" class="badge bg-warning text-dark">[[#{reserva.estado.pendiente}]]</span>
+                <span th:if="${reserva.estado == 'CONFIRMADA'}" class="badge bg-success">[[#{reserva.estado.confirmada}]]</span>
+                <span th:if="${reserva.estado == 'CANCELADA'}" class="badge bg-secondary">[[#{reserva.estado.cancelada}]]</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #2 (US-10): servicios extra de la reserva -->
+<section th:fragment="servicios" class="mb-4">
+    <div class="card shadow-sm">
+        <div class="card-header encabezado-seccion text-white">
+            <h4 class="mb-0"><i class="fa-solid fa-bell-concierge"></i> [[#{gestion.servicios}]]</h4>
+        </div>
+        <div class="card-body">
+
+            <!-- Formulario para agregar: solo si la reserva no está cancelada -->
+            <form th:if="${!cancelada and !serviciosHotel.empty}"
+                  th:action="@{/admin/reservas/servicio/agregar}" method="post"
+                  class="row g-2 align-items-end mb-3">
+                <input type="hidden" name="idReserva" th:value="${reserva.idReserva}"/>
+                <div class="col-md-6">
+                    <label for="idServicio" class="form-label">[[#{gestion.servicio}]]</label>
+                    <select id="idServicio" name="idServicio" class="form-select" required>
+                        <option th:each="s : ${serviciosHotel}" th:value="${s.idServicio}"
+                                th:text="${s.nombre + ' - ₡' + #numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="cantidad" class="form-label">[[#{gestion.cantidad}]]</label>
+                    <input type="number" id="cantidad" name="cantidad" class="form-control" min="1" value="1" required/>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fa-solid fa-plus"></i> [[#{gestion.agregarServicio}]]
+                    </button>
+                </div>
+            </form>
+            <div th:if="${!cancelada and serviciosHotel.empty}" class="alert alert-info">
+                [[#{gestion.sinServiciosHotel}]]
+            </div>
+
+            <div class="table-responsive" th:if="${!servicios.empty}">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>[[#{gestion.servicio}]]</th>
+                            <th>[[#{gestion.cantidad}]]</th>
+                            <th>[[#{gestion.precioUnitario}]]</th>
+                            <th>[[#{gestion.subtotal}]]</th>
+                            <th th:if="${!cancelada}"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="rs : ${servicios}">
+                            <td>[[${rs.servicio.nombre}]]</td>
+                            <td>[[${rs.cantidad}]]</td>
+                            <td>&#8353;[[${#numbers.formatDecimal(rs.precioUnitario, 1, 'COMMA', 2, 'POINT')}]]</td>
+                            <td><strong>&#8353;[[${#numbers.formatDecimal(rs.subtotal, 1, 'COMMA', 2, 'POINT')}]]</strong></td>
+                            <td th:if="${!cancelada}" class="text-end">
+                                <form th:action="@{/admin/reservas/servicio/quitar}" method="post" class="d-inline">
+                                    <input type="hidden" name="idReserva" th:value="${reserva.idReserva}"/>
+                                    <input type="hidden" name="idReservaServicio" th:value="${rs.idReservaServicio}"/>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="fa-solid fa-xmark"></i> [[#{gestion.quitar}]]
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p th:if="${servicios.empty}" class="text-muted mb-0">[[#{gestion.sinServicios}]]</p>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #3 (US-09): pagos de la reserva -->
+<section th:fragment="pagos">
+    <div class="card shadow-sm">
+        <div class="card-header encabezado-seccion text-white">
+            <h4 class="mb-0"><i class="fa-solid fa-money-bill-wave"></i> [[#{gestion.pagos}]]</h4>
+        </div>
+        <div class="card-body">
+
+            <!-- Formulario de pago: solo si no está cancelada y falta por pagar -->
+            <form th:if="${!cancelada and saldo.signum() > 0}"
+                  th:action="@{/admin/reservas/pago/registrar}" method="post"
+                  class="row g-2 align-items-end mb-3">
+                <input type="hidden" name="idReserva" th:value="${reserva.idReserva}"/>
+                <div class="col-md-3">
+                    <label for="monto" class="form-label">[[#{gestion.monto}]] (&#8353;)</label>
+                    <input type="number" id="monto" name="monto" class="form-control"
+                           min="0.01" step="0.01" th:max="${saldo}" th:value="${saldo}" required/>
+                </div>
+                <div class="col-md-3">
+                    <label for="metodo" class="form-label">[[#{gestion.metodo}]]</label>
+                    <select id="metodo" name="metodo" class="form-select" required>
+                        <option th:each="m : ${metodos}" th:value="${m}" th:text="#{'pago.metodo.' + ${m}}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="fecha" class="form-label">[[#{gestion.fecha}]]</label>
+                    <input type="date" id="fecha" name="fecha" class="form-control"
+                           th:value="${hoy}" th:max="${hoy}" required/>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fa-solid fa-cash-register"></i> [[#{gestion.registrarPago}]]
+                    </button>
+                </div>
+            </form>
+            <div th:if="${!cancelada and saldo.signum() == 0}" class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i> [[#{gestion.pagadoCompleto}]]
+            </div>
+
+            <div class="table-responsive" th:if="${!pagos.empty}">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>[[#{gestion.fecha}]]</th>
+                            <th>[[#{gestion.metodo}]]</th>
+                            <th>[[#{gestion.monto}]]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${pagos}">
+                            <td>[[${#temporals.format(p.fecha, 'dd/MM/yyyy')}]]</td>
+                            <td th:text="#{'pago.metodo.' + ${p.metodo}}"></td>
+                            <td><strong>&#8353;[[${#numbers.formatDecimal(p.monto, 1, 'COMMA', 2, 'POINT')}]]</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p th:if="${pagos.empty}" class="text-muted mb-0">[[#{gestion.sinPagos}]]</p>
+        </div>
+    </div>
+</section>
+
+<!-- Fragmento #4: resumen de montos y saldo pendiente -->
+<section th:fragment="resumen">
+    <div class="card shadow-sm border-success sticky-top" style="top: 20px;">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fa-solid fa-receipt"></i> [[#{gestion.resumen}]]</h5>
+        </div>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between">
+                <span>[[#{gestion.estadia}]]</span>
+                <span>&#8353;[[${#numbers.formatDecimal(estadia, 1, 'COMMA', 2, 'POINT')}]]</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>[[#{gestion.totalServicios}]]</span>
+                <span>&#8353;[[${#numbers.formatDecimal(totalServicios, 1, 'COMMA', 2, 'POINT')}]]</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between fw-bold">
+                <span>[[#{gestion.total}]]</span>
+                <span>&#8353;[[${#numbers.formatDecimal(reserva.total, 1, 'COMMA', 2, 'POINT')}]]</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between text-success">
+                <span>[[#{gestion.pagado}]]</span>
+                <span>- &#8353;[[${#numbers.formatDecimal(totalPagado, 1, 'COMMA', 2, 'POINT')}]]</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between fs-5 fw-bold"
+                th:classappend="${saldo.signum() > 0} ? 'text-danger' : 'text-success'">
+                <span>[[#{gestion.saldo}]]</span>
+                <span>&#8353;[[${#numbers.formatDecimal(saldo, 1, 'COMMA', 2, 'POINT')}]]</span>
+            </li>
+        </ul>
+    </div>
+</section>
