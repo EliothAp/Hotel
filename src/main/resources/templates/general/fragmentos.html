@@ -1,7 +1,7 @@
 <!-- Fragmento #1 que irá en el head de todas las páginas, así se incluye todo lo necesario de configuración-->
 <head th:fragment="head">
     <title th:text="#{aplicacion.titulo}">Sistema Hotel</title>
-    
+
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
@@ -28,6 +28,10 @@
                     <li class="nav-item px-2"><a class="nav-link" th:href="@{/consultas/listado}">[[#{plantilla.consultas}]]</a></li>                                
                 </ul>
                 <div id="resultBlock">
+                    <div>
+                        <a th:href="@{?lang=es}" class="btn btn-outline-secondary btn-sm">ES</a>
+                        <a th:href="@{?lang=en}" class="btn btn-outline-secondary btn-sm">EN</a>
+                    </div>
                 </div> 
             </div>
         </div>

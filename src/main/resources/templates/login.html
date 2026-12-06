@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
@@ -195,23 +196,15 @@
 
             <div class="container-fluid">
 
-                <div class="d-flex justify-content-between align-items-center">
-
-                    <h3 class="nombre-hotel">
-
-                        <i class="fas fa-hotel"></i>
-                        <span th:text="#{aplicacion.titulo}">Sistema Hotel</span>
-
-                    </h3>
+                <div class="d-flex align-items-center gap-2">
 
                     <a th:href="@{/}"
                        class="boton-inicio">
-
                         <i class="fas fa-home"></i>
                         <span th:text="#{login.inicio}">Inicio</span>
-
                     </a>
-
+                    <a th:href="@{?lang=es}" class="btn btn-outline-dark btn-sm">ES</a>
+                    <a th:href="@{?lang=en}" class="btn btn-outline-dark btn-sm">EN</a>
                 </div>
 
             </div>

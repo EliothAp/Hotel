@@ -221,17 +221,20 @@
 
                     </h3>
 
-                    <a th:href="@{/}"
-                       class="boton-inicio">
+                    <div class="d-flex align-items-center gap-2">
+                        <a th:href="@{/}"
+                           class="boton-inicio">
 
-                        <i class="fas fa-home"></i>
-                        <span th:text="#{plantilla.hoteles}">Inicio</span>
+                            <i class="fas fa-home"></i>
+                            <span th:text="#{plantilla.hoteles}">Inicio</span>
 
-                    </a>
+                        </a>
+
+                        <a th:href="@{?lang=es}" class="btn btn-outline-dark btn-sm">ES</a>
+                        <a th:href="@{?lang=en}" class="btn btn-outline-dark btn-sm">EN</a>
+                    </div>
 
                 </div>
-
-            </div>
 
         </header>
 
