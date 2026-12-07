@@ -23,6 +23,7 @@ import lombok.Setter;
 /**
  *
  * @author rueda
+ * elemento del sistema
  */
 @Getter
 @Setter

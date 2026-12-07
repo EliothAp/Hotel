@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 /**
  *
  * @author rueda
+ * interfaz, consultar, guardar y actualizar
  */
 
 

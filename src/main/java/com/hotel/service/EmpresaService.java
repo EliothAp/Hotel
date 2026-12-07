@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  *
  * @author rueda
+ * generan operaciones
  */
 @Slf4j
 @Service
